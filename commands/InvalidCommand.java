@@ -18,6 +18,6 @@ public class InvalidCommand implements UserInputCommand {
      */
     @Override
     public String carryOut() {
-        return "Invalid command: " + invalidCommand + ". Use n/s/e/w, pickup (p) itemName, drop (d) itemName, " + "backpack (b), or quit (q).";
+        return "Invalid command: " + invalidCommand + ". Use n/s/e/w, pickup (p) itemName, drop (d) itemName, " + "backpack (b), event, or quit (q).";
     }
 }

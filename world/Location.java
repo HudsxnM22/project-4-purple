@@ -11,6 +11,7 @@ public class Location {
     private Boolean haveVisited;
     private ArrayList<Door> doors;
     private ArrayList<Item> items;
+    private CampusEvent event;
 
     /**
      * Creates an unvisited location with an empty list of doors.
@@ -129,7 +130,7 @@ public class Location {
      * @return the name, description, doors, and current item listing
      */
     public String describeLocation() {
-        return "\n" + name + "\n" + description + "\n" + describeDoors() + getItemsInLocation();
+        return "\n" + name + "\n" + description + "\n\n" + describeDoors() + "\n\n" + getItemsInLocation() + "\n\n" + describeEvents();
     }
 
     /**
@@ -206,5 +207,32 @@ public class Location {
             result += items.get(i).getName();
         }
         return result + "]";
+    }
+    /**
+     * Sets the event available at this location.
+     * @param event the location's event
+     */
+    public void setEvent(CampusEvent event) {
+        this.event = event;
+    }
+
+    /**
+     * Returns this location's event.
+     * @return the event, or null if there is none
+     */
+    public CampusEvent getEvent() {
+        return event;
+    }
+
+    /**
+     * Describes the event
+     * @return the event description, or an empty string if none is here
+     */
+    public String describeEvents() {
+        if (event == null || event.isExperienced()) {
+            return "";
+        }
+        
+        return "Events:\n" + event.describeEvent();
     }
 }

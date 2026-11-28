@@ -45,11 +45,15 @@ public class TourUMW {
                 vp = new VisitorProfile();
             }
 
+            if (vp == null) {
+                return;
+            }
+            tour.setProfile(vp);
             tour.getCurrentLocation().setHaveVisited(true); //need to save whether visited.
             System.out.println(tour.getCurrentLocation().describeLocation());
 
             while (true) {
-                System.out.print("Enter n/s/e/w, pickup (p) itemName, drop (d) itemName, " + "backpack (b), or quit (q): ");
+                System.out.print("[ Score: " + vp.getTotalPoints() + " ] Enter n/s/e/w, pickup (p) itemName, drop (d) itemName, backpack (b), event, or quit (q): ");
                 if (!input.hasNextLine()) {
                     break;
                 }
@@ -81,6 +85,8 @@ public class TourUMW {
             case "e":
             case "w":
                 return new MovementCommand(input);
+            case "event":
+                return new EventCommand();
             case "backpack":
             case "b":
                 return new BackpackCommand();
@@ -130,13 +136,15 @@ public class TourUMW {
             String itemSection = s.next().trim();
             setUpItems(campus, itemSection);
 
-            if (s.hasNext()) {
-                String npcSection = s.next().trim();
-                setUpNPCs(campus, npcSection);
-            }
-            if (s.hasNext()) {
-                String eventSection = s.next().trim();
-                setUpEvents(campus, eventSection);
+            while (s.hasNext()) {
+                String section = s.next().trim();
+                if (section.startsWith("Events:")) {
+                    setUpEvents(campus, section);
+                } else if (section.startsWith("NPCs:")) {
+                    setUpNPCs(campus, section);
+                } else if (!section.isEmpty()) {
+                    throw new IllegalArgumentException("Unknown campus section.");
+                }
             }
             return campus;
         } catch (Exception e) {
@@ -280,7 +288,47 @@ public class TourUMW {
         //fulfill
     }
 
-    private static void setUpEvents(Campus campus, String eventSection){
-        //fulfill
+    /**
+     * Reads events with name, location, description, two rewards, and message.
+     * @param campus the campus receiving the events
+     * @param eventSection the records including the Events: header
+     * @throws IllegalArgumentException if a record or location is invalid
+     */
+    private static void setUpEvents(Campus campus, String eventSection) {
+        if (eventSection.trim().equals("Events:")) {
+            return;
+        }
+        String[] eventSubSection = eventSection.split("\\+\\+\\+");
+        for (int i = 0; i < eventSubSection.length; i++) {
+            String eventRecord = eventSubSection[i].trim();
+
+            // first one gets rid of Events: header
+            if (i == 0) {
+                int headerNewline = eventRecord.indexOf('\n');
+                if (headerNewline == -1
+                        || !eventRecord.substring(0, headerNewline).trim().equals("Events:")) {
+                    throw new IllegalArgumentException("Events header not found.");
+                }
+                eventRecord = eventRecord.substring(headerNewline + 1);
+            }
+
+            try (Scanner record = new Scanner(eventRecord)) {
+                // parse all values. with nextLine method.
+                String name = record.nextLine().trim();
+                String locationName = record.nextLine().trim();
+                String description = record.nextLine().trim();
+                int regularPoints = Integer.parseInt(record.nextLine().trim());
+                int enjoymentPoints = Integer.parseInt(record.nextLine().trim());
+                String message = record.nextLine().trim();
+
+                // assign event to respective location
+                Location location = campus.getLocation(locationName);
+                if (location == null || name.isEmpty() || message.isEmpty() || record.hasNextLine()) {
+                    throw new IllegalArgumentException("Invalid event record.");
+                }
+                CampusEvent event = new CampusEvent(name, description, regularPoints, enjoymentPoints, message);
+                location.setEvent(event);
+            }
+        }
     }
 }
