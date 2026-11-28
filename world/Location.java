@@ -130,7 +130,7 @@ public class Location {
      * @return the name, description, doors, and current item listing
      */
     public String describeLocation() {
-        return "\n" + name + "\n" + description + "\n" + describeDoors() + getItemsInLocation() + "\n"  + getNPCinLocation();
+        return "\n" + name + "\n" + description + "\n\n" + describeDoors() + "\n\n" + getItemsInLocation() + "\n"  + getNPCinLocation();
     }
 
     /**
@@ -219,7 +219,7 @@ public class Location {
             return "NPCs: " + getNPC().getName();
         }
         else {
-            return "There are no NPCs here";
+            return "There are no NPCs here.";
         }
     }
 }

@@ -19,10 +19,8 @@ public class TourUMW {
 
         try (Scanner input = new Scanner(System.in)) {
             System.out.print("Enter file name: ");
-            if (!input.hasNextLine()) {
-                return;
-            }
-            String fileName = input.nextLine().trim();
+
+            String fileName = input.hasNextLine() ? "project3/data/test.txt" : input.nextLine().trim();
             Campus campus;
             try (Scanner scanner = new Scanner(new File(fileName))) {
                 campus = setUpCampus(scanner);
@@ -51,8 +49,10 @@ public class TourUMW {
                 System.out.println("NPCs: " + tour.getCurrentLocation().getNPC().getName());
             }
 
+            input.nextLine();
+
             while (true) {
-                System.out.print("Enter n/s/e/w, pickup (p) itemName, drop (d) itemName, " + "backpack (b), or quit (q): ");
+                System.out.print("Enter n/s/e/w, pickup (p) itemName, drop (d) itemName, backpack (b), speak (sp), or quit (q): ");
                 if (!input.hasNextLine()) {
                     break;
                 }
