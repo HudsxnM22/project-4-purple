@@ -220,7 +220,7 @@ public class Location {
             return "NPCs: " + getNPC().getName();
         }
         else {
-            return "There are no NPCs here";
+            return "There are no NPCs here.";
         }
     }
     /**
