@@ -7,6 +7,7 @@ import java.util.ArrayList;
  */
 public class TourStatus {
     private Campus campus;
+    private VisitorProfile profile;
     private Location currentLocation;
     private ArrayList<Item> backpack;
     private static TourStatus tourInstance;
@@ -187,5 +188,20 @@ public class TourStatus {
     /** Empties the backpack before loading saved contents. */
     public void clearBackpack() {
         backpack.clear();
+    }
+    /**
+     * Stores the active profile used by event commands and saving.
+     * @param profile the current visitor profile
+     */
+    public void setProfile(VisitorProfile profile) {
+        this.profile = profile;
+    }
+
+    /**
+     * Returns the active visitor profile.
+     * @return the current profile
+     */
+    public VisitorProfile getProfile() {
+        return profile;
     }
 }

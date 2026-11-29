@@ -6,6 +6,7 @@ import java.util.Hashtable;
 
 public class VisitorProfile {
 
+    private ArrayList<String> experiencedEvents = new ArrayList<>();
     private int regularPoints = 0;
     private int enjoymentPoints = 0;
     private int distancePoints = 0;
@@ -130,6 +131,21 @@ public class VisitorProfile {
                 }
             }
 
+            // Read the event history before restoring each event's experienced flag.
+            if (scanner.hasNextLine()) {
+                String line = scanner.nextLine().trim();
+                if (!line.startsWith("[") || !line.endsWith("]")) {
+                    throw new IllegalArgumentException("Invalid saved event list.");
+                }
+                String names = line.substring(1, line.length() - 1);
+                if (!names.isEmpty()) {
+                    String[] events = names.split(",");
+                    for (String name : events) {
+                        profile.addExperiencedEvent(name.trim());
+                    }
+                }
+            }
+
             // Change the tour post processing.
             for (Location location : campus.getAllLocations().values()) {
                 location.clearItems();
@@ -140,6 +156,12 @@ public class VisitorProfile {
             tour.clearBackpack();
             for (Item item : savedBackpack) {
                 tour.addToBackpack(item);
+            }
+            for (Location location : campus.getAllLocations().values()) {
+                CampusEvent event = location.getEvent();
+                if (event != null) {
+                    event.setExperienced(profile.hasExperiencedEvent(event.getName()));
+                }
             }
             tour.setCurrentLocation(current);
             current.setHaveVisited(true);
@@ -180,6 +202,40 @@ public class VisitorProfile {
         return result;
     }
 
+    /**
+     * Records an event after the visitor participates.
+     * @param name the name of the experienced event
+     */
+    public void addExperiencedEvent(String name) {
+        if (!experiencedEvents.contains(name)) {
+            experiencedEvents.add(name);
+        }
+    }
+
+    /**
+     * Checks whether the visitor has participated in an event.
+     * @param name the event name to check
+     * @return true if the event is in the visitor's history
+     */
+    public boolean hasExperiencedEvent(String name) {
+        return experiencedEvents.contains(name);
+    }
+
+    /**
+     * Formats event history like the saved item lists.
+     * @return comma-separated event names inside brackets
+     */
+    public String getExperiencedEventsStringified() {
+        String result = "[";
+        for (int i = 0; i < experiencedEvents.size(); i++) {
+            if (i > 0) {
+                result += ",";
+            }
+            result += experiencedEvents.get(i);
+        }
+        return result + "]";
+    }
+
     private String formatString(){
         return "" +
                 this.regularPoints + "\n" +
@@ -189,6 +245,7 @@ public class VisitorProfile {
                 // backpack sample format
                 // [ , , , ] use , delimiter after next line
                 this.tourStatus.getBackpackItemsStringified() + "\n" +
-                this.tourStatus.getAllLocationsAndTheirItems() + "\n";
+                this.tourStatus.getAllLocationsAndTheirItems() + "\n" +
+                this.getExperiencedEventsStringified() + "\n";
      }
 }
