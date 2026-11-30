@@ -315,11 +315,25 @@ public class TourUMW {
             String description = npcRecord.substring(0,npcNewline).trim();
             npcRecord = npcRecord.substring(npcNewline + 1);
 
+            npcNewline = npcRecord.indexOf('\n');
+            String giftName = npcRecord.substring(0,npcNewline).trim();
+            npcRecord = npcRecord.substring(npcNewline + 1);
+
             Location location = campus.getLocation(locationName);
             if (location == null) {
                 throw new IllegalArgumentException("NPC location not found");
             }
             NPC npc = new NPC(name, description);
+
+            if(!giftName.equalsIgnoreCase("none")) {
+                Location voidLocation = campus.getLocation("void");
+                Item gift = voidLocation.getItemNamed(giftName);
+
+                if (gift == null) {
+                    throw new IllegalArgumentException("NPC gift not found");
+                }
+                npc.setGift(gift);
+            }
             String[] npcSections = npcRecord.split("---");
             for (int j = 0; j < npcSections.length; j++) {
                 String section = npcSections[j].trim();
