@@ -20,6 +20,11 @@ public class SpeakCommand implements UserInputCommand {
         if (!npc.getName().equalsIgnoreCase(npcName)) {
             return "NPC is not at this location";
         }
+        if (npc.hasSpoken()) {
+            return "You already spoke to " + npc.getName();
+        }
+
+        System.out.println(npc.getDescription());
         npc.setHasSpoken();
         return npc.haveConversation(input);
     }

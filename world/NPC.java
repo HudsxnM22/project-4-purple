@@ -6,15 +6,13 @@ public class NPC {
     private String description;
     private ArrayList<String> dialogue;
     private boolean hasSpoken;
-    private Item[] gift;
-    private boolean giftAccepted;
+    private Item gift;
 
 
     public NPC(String name, String description) {
         this.name = name;
         this.description = description;
         this.hasSpoken = false;
-        this.giftAccepted = false;
         this.dialogue = new ArrayList<>();
     }
 
@@ -33,9 +31,11 @@ public class NPC {
     public void setHasSpoken() {
         this.hasSpoken = true;
     }
+
     public void addDialogueSection(String section) {
         dialogue.add(section);
     }
+
     public ArrayList<String> getDialogueSections() {
         return dialogue;
     }
@@ -48,26 +48,26 @@ public class NPC {
     }
 
     public Item offerItem() {
-        if (gift != null && !giftAccepted) {
-            return gift[0];
-        }
-        return null;
+        return gift;
     }
 
     public Item giveItem() {
-        if (gift != null && giftAccepted) {
-            return gift[0];
+        if (gift != null) {
+            TourStatus.getInstance().getCampus().getLocation("void").removeItem(gift);
+            TourStatus.getInstance().addToBackpack(gift);
+            return gift;
         }
         return null;
     }
 
-    public void setGift(Item[] gift) {
+    public void setGift(Item gift) {
         this.gift = gift;
     }
 
     public void addDialogue(String line) {
         dialogue.add(line);
     }
+
     public String haveConversation(Scanner input) {
         int sectionIndex = 0;
         String npcDialogue = dialogue.get(sectionIndex);
@@ -86,13 +86,13 @@ public class NPC {
             }
             int answer = -1;
 
-            while(answer == -1) {
+            while (answer == -1) {
                 System.out.println("Enter a choice: ");
                 String choice = input.nextLine().trim();
 
                 int i = 0;
 
-                for (String number: numbers) {
+                for (String number : numbers) {
                     if (choice.equals(number.trim())) {
                         answer = i;
                     }
@@ -105,12 +105,21 @@ public class NPC {
 
             npcDialogue = responses[answer].trim();
 
-            if (instructions[answer].trim().equalsIgnoreCase("END"))  {
+            if (instructions[answer].trim().equalsIgnoreCase("END")) {
                 System.out.println(npcDialogue);
-                return "Conversation ended";
-            }
-            else if (instructions[answer].trim().equalsIgnoreCase("CONTINUE")) {
-                    sectionIndex += 4;
+                return "[Conversation has ended]";
+            } else if (instructions[answer].trim().equalsIgnoreCase("CONTINUE")) {
+                sectionIndex += 4;
+            } else if (instructions[answer].trim().equalsIgnoreCase("GIVE")) {
+
+                Item gift = giveItem();
+                if (gift != null) {
+                    System.out.println(npcDialogue);
+                    System.out.println("[" + gift.getName() + " has been added to the backpack.]");
+                }
+                sectionIndex +=4;
+                npcDialogue = "";
+
             } else {
                 return "Conversation is invalid";
             }

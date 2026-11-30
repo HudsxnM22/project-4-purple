@@ -190,11 +190,16 @@ Scone
 For Five Coffee
 Today we are serving chocolate chip scones!
 +++
+Eagle Plushie
+none
+An eagle plushie representing the mascot Sammy D. Eagle.
++++
 *****
 NPCs:
 UMW Student 1
-Combs Hall
+Bell Tower
 A UMW student is handing out free eagle plushies.
+Eagle Plushie
 ---
 Hello, welcome to UMW!
 ---
@@ -222,8 +227,8 @@ That is great to hear! Would you like a free eagle plushie?
 CONTINUE
 CONTINUE
 ---
-1. Yes! Thank you so much.
-2. No, thank you!
+1. Yes! I do.
+2. No, I am okay.
 ---
 1
 2
@@ -231,7 +236,7 @@ CONTINUE
 Here you go. I hope you enjoy it.
 Okay, no problem!
 ---
-CONTINUE
+GIVE
 CONTINUE
 ---
 1. Goodbye!
@@ -243,8 +248,9 @@ Goodbye! Have a nice day.
 END
 +++
 UMW Student 2
-George Washington Hall
+Combs Hall
 A UMW student has a fun quiz to play.
+none
 ---
 Hello! Would you like to play a quiz?
 ---
