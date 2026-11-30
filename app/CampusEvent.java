@@ -23,11 +23,13 @@ public class CampusEvent extends Event {
 
     /**
      * Awards this event's points to the visitor.
+     *
      * @param profile the visitor profile receiving the rewards
+     * @param args
      * @return a message confirming participation
      */
     @Override
-    public String participate(VisitorProfile profile) {
+    public String participate(VisitorProfile profile, String[] args) {
         if (hasExperienced || profile.hasExperiencedEvent(getName())) {
             hasExperienced = true;
             return "You have already experienced this event.";

@@ -14,6 +14,6 @@ public class EventCommand implements UserInputCommand {
         if (event == null || event.isExperienced()) {
             return "There is no event here.";
         }
-        return event.participate(tour.getProfile());
+        return event.participate(tour.getProfile(), );
     }
 }
