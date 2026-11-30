@@ -11,12 +11,14 @@ public class TourStatus {
     private Location currentLocation;
     private ArrayList<Item> backpack;
     private static TourStatus tourInstance;
+    private WeatherSystem weatherSystem;
 
     /**
      * Creates a tour status without a selected campus or location.
      */
     private TourStatus() {
         backpack = new ArrayList<>();
+        weatherSystem = new WeatherSystem();
     }
 
     /**
@@ -49,6 +51,10 @@ public class TourStatus {
      */
     public void setCurrentLocation(Location loc) {
         currentLocation = loc;
+
+        if (currentLocation != null && !currentLocation.isWeatherGenerated()) {
+            currentLocation.setWeather(weatherSystem.generateStartingWeather());
+        }
     }
 
     /**
@@ -76,9 +82,22 @@ public class TourStatus {
      * @return the destination, or null if no door exists in that direction
      */
     public Location updateTourLocation(String dir) {
+        // saves the weather at the current location.
+        String previousWeather = currentLocation.getWeather();
+
+        // finds the destination
         Location destination = currentLocation.leaveLocation(dir);
+
         if (destination != null) {
             currentLocation = destination;
+
+            if (!destination.isWeatherGenerated()) {
+                destination.setWeather(weatherSystem.generateWeather(previousWeather));
+            } else {
+                // update the weather when returning to a previous location.
+                String newWeather = weatherSystem.generateWeather(destination.getWeather());
+                destination.setWeather(newWeather);
+            }
         }
         return destination;
     }
