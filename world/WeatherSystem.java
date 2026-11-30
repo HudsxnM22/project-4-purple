@@ -4,13 +4,14 @@ import java.util.Random;
  * Generates weather for the campus
  */
 public class WeatherSystem {
-    private Random random;
+    private final Random random = new Random();
+    private VisitorProfile vp;
 
     /**
      * creates a weather system
      */
-    public WeatherSystem() {
-        random = new Random();
+    public WeatherSystem(VisitorProfile vp) {
+        this.vp = vp;
     }
 
     /**
@@ -41,6 +42,7 @@ public class WeatherSystem {
             return previousWeather;
         }
         if (previousWeather.equals("Clear")) {
+
             return "Rain";
         } else {
             return "Clear";

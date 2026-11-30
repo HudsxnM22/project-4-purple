@@ -11,7 +11,6 @@ public class WeatherCommand implements UserInputCommand {
     @Override
     public String carryOut() {
         TourStatus tour = TourStatus.getInstance();
-        Location location = tour.getCurrentLocation();
-        return "The weather here is: " + location.getWeather();
+        return "The weather here is: " + tour.getCurrentWeather();
     }
 }

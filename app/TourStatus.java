@@ -12,13 +12,15 @@ public class TourStatus {
     private ArrayList<Item> backpack;
     private static TourStatus tourInstance;
     private WeatherSystem weatherSystem;
+    private String currentWeather;
 
     /**
      * Creates a tour status without a selected campus or location.
      */
     private TourStatus() {
         backpack = new ArrayList<>();
-        weatherSystem = new WeatherSystem();
+        weatherSystem = new WeatherSystem(profile);
+        currentWeather = "Clear";
     }
 
     /**
@@ -51,10 +53,6 @@ public class TourStatus {
      */
     public void setCurrentLocation(Location loc) {
         currentLocation = loc;
-
-        if (currentLocation != null && !currentLocation.isWeatherGenerated()) {
-            currentLocation.setWeather(weatherSystem.generateStartingWeather());
-        }
     }
 
     /**
@@ -82,22 +80,12 @@ public class TourStatus {
      * @return the destination, or null if no door exists in that direction
      */
     public Location updateTourLocation(String dir) {
-        // saves the weather at the current location.
-        String previousWeather = currentLocation.getWeather();
-
         // finds the destination
         Location destination = currentLocation.leaveLocation(dir);
 
         if (destination != null) {
             currentLocation = destination;
-
-            if (!destination.isWeatherGenerated()) {
-                destination.setWeather(weatherSystem.generateWeather(previousWeather));
-            } else {
-                // update the weather when returning to a previous location.
-                String newWeather = weatherSystem.generateWeather(destination.getWeather());
-                destination.setWeather(newWeather);
-            }
+            currentWeather = weatherSystem.generateWeather(currentWeather);
         }
         return destination;
     }
@@ -222,5 +210,13 @@ public class TourStatus {
      */
     public VisitorProfile getProfile() {
         return profile;
+    }
+
+    public String getCurrentWeather() {
+        return currentWeather;
+    }
+
+    public void setCurrentWeather(String currentWeather) {
+        this.currentWeather = currentWeather;
     }
 }
