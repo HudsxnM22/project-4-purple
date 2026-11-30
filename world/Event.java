@@ -24,10 +24,12 @@ public abstract class Event {
 
     /**
      * Carries out this event for the visitor.
+     *
      * @param profile the visitor profile receiving the event's rewards
+     * @param args
      * @return a message describing the result
      */
-    public abstract String participate(VisitorProfile profile);
+    public abstract String participate(VisitorProfile profile, String[] args);
 
     /**
      * Returns the event name.
