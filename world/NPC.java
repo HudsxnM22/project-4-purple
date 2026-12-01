@@ -175,6 +175,7 @@ public class NPC {
             if (instructions[answer].trim().equalsIgnoreCase("END")) {
                 System.out.println(npcDialogue);
                 profile.addEnjoyment(10);
+                profile.addSpokenWithNPCs(getName());
                 setHasSpoken();
                 return "[Conversation has ended]";
             } else if (instructions[answer].trim().equalsIgnoreCase("CONTINUE")) {
@@ -203,11 +204,11 @@ public class NPC {
      * @return error message if check fails
      */
 
-    public String checkNPC(String npcName) {
+    public String checkNPC(String npcName, VisitorProfile profile) {
         if (!getName().equalsIgnoreCase(npcName)) {
             return "NPC is not at this location";
         }
-        if (hasSpoken()) {
+        if (profile.hasSpokenWithNPCs(getName())) {
             return "You already spoke to " + getName();
         }
         return null;

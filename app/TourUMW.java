@@ -20,7 +20,11 @@ public class TourUMW {
         try (Scanner input = new Scanner(System.in)) {
             System.out.print("Enter file name: ");
 
-            String fileName = input.hasNextLine() ? "data/test.txt" : input.nextLine().trim();
+            if (!input.hasNextLine()) {
+                return;
+            }
+            String fileName = input.nextLine().trim();
+            //String fileName = input.hasNextLine() ? "data/test.txt" : input.nextLine().trim();
             Campus campus;
             try (Scanner scanner = new Scanner(new File(fileName))) {
                 campus = setUpCampus(scanner);

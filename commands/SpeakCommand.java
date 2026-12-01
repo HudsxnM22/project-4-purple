@@ -32,7 +32,7 @@ public class SpeakCommand implements UserInputCommand {
         }
         NPC npc = location.getNPC();
 
-        String check = npc.checkNPC(npcName);
+        String check = npc.checkNPC(npcName, tour.getProfile());
         if (check != null) {
             return check;
         }

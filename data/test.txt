@@ -199,7 +199,7 @@ none
 A cute smiley sticker.
 *****
 NPCs:
-Student
+Student 1
 Bookstore
 A UMW student is handing out free eagle plushies.
 Eagle Plushie
@@ -250,7 +250,7 @@ Goodbye! Have a nice day.
 ---
 END
 +++
-Student
+Student 2
 Combs Hall
 A UMW student has a fun quiz to play.
 none
@@ -345,7 +345,7 @@ Thanks for playing. Goodbye!
 ---
 END
 +++
-Professor
+Professor 1
 James Farmer Hall
 A computer science professor is available to ask questions.
 Sticker
