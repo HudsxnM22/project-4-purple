@@ -51,7 +51,7 @@ public class TourUMW {
             System.out.println(tour.getCurrentLocation().describeLocation());
 
             while (true) {
-                System.out.print("[ Score: " + vp.getTotalPoints() + " ] Enter n/s/e/w, pickup (p) itemName, drop (d) itemName, backpack (b), event, or quit (q): ");
+                System.out.print("[ Score: " + vp.getTotalPoints() + " ] Enter n/s/e/w, pickup (p) itemName, drop (d) itemName, backpack (b), event, weather or quit (q): ");
                 if (!input.hasNextLine()) {
                     break;
                 }
@@ -88,6 +88,8 @@ public class TourUMW {
             case "backpack":
             case "b":
                 return new BackpackCommand();
+            case "weather":
+                return new WeatherCommand();
         }
 
         // Everything after the first space is item name.
