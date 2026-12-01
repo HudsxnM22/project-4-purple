@@ -12,6 +12,7 @@ public class VisitorProfile {
     private int enjoymentPoints = 0;
     private int distancePoints = 0;
     private TourStatus tourStatus = TourStatus.getInstance();
+    private String currWeather = "Clear";
 
     /**
      * Public visitor Profile
@@ -34,6 +35,10 @@ public class VisitorProfile {
      */
     public void addEnjoyment(int points){
         this.enjoymentPoints = this.enjoymentPoints + points;
+    }
+
+    public void updateWeather(String newWeather) {
+        currWeather = newWeather;
     }
 
     /**
@@ -181,6 +186,7 @@ public class VisitorProfile {
             }
             tour.setCurrentLocation(current);
             current.setHaveVisited(true);
+            tour.setCurrentWeather(scanner.nextLine());
             return profile;
         } catch (Exception e) {
             System.out.println("Could not load profile: " + e.getMessage());
@@ -299,6 +305,7 @@ public class VisitorProfile {
                 this.tourStatus.getBackpackItemsStringified() + "\n" +
                 this.tourStatus.getAllLocationsAndTheirItems() + "\n" +
                 this.getExperiencedEventsStringified() + "\n" +
-                this.getSpokenWithNPCsStringified() + "\n";
+                this.currWeather + "\n" +
+                this.getSpokenWithNPCsStringified() + "\n;
      }
 }

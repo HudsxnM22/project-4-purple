@@ -11,12 +11,16 @@ public class TourStatus {
     private Location currentLocation;
     private ArrayList<Item> backpack;
     private static TourStatus tourInstance;
+    private WeatherSystem weatherSystem;
+    private String currentWeather;
 
     /**
      * Creates a tour status without a selected campus or location.
      */
     private TourStatus() {
         backpack = new ArrayList<>();
+        weatherSystem = new WeatherSystem(profile);
+        currentWeather = "Clear";
     }
 
     /**
@@ -76,9 +80,12 @@ public class TourStatus {
      * @return the destination, or null if no door exists in that direction
      */
     public Location updateTourLocation(String dir) {
+        // finds the destination
         Location destination = currentLocation.leaveLocation(dir);
+
         if (destination != null) {
             currentLocation = destination;
+            currentWeather = weatherSystem.generateWeather(currentWeather);
         }
         return destination;
     }
@@ -203,5 +210,13 @@ public class TourStatus {
      */
     public VisitorProfile getProfile() {
         return profile;
+    }
+
+    public String getCurrentWeather() {
+        return currentWeather;
+    }
+
+    public void setCurrentWeather(String currentWeather) {
+        this.currentWeather = currentWeather;
     }
 }
