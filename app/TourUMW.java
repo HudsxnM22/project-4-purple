@@ -106,10 +106,9 @@ public class TourUMW {
                 case "drop":
                 case "d":
                     return new DropCommand(itemName);
-            }
-            if (input.toLowerCase().startsWith("speak ")) {
-                String npcName = input.substring(6).trim();
-                return new SpeakCommand(npcName, scanner);
+                case "speak":
+                case "sp":
+                    return new SpeakCommand(itemName, scanner);
             }
         }
 
@@ -288,6 +287,13 @@ public class TourUMW {
             location.addItem(item);
         }
     }
+
+    /**
+     * The parser for the NPCs.
+     * Reads the data file separated by plus, minus, and star deliminators.
+     * @param campus the campus where NPCs are added
+     * @param npcSection the section containing NPC's data information
+     */
 
     private static void setUpNPCs(Campus campus, String npcSection) {
         String[] npcSubSection = npcSection.split("\\+\\+\\+");

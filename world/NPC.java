@@ -1,6 +1,15 @@
 import java.util.ArrayList;
 import java.util.Scanner;
 
+/**
+ * This class represents the NPCs that the user can interact with
+ * through having a conversation
+ * Conversations with NPC gain enjoyment points for interacting
+ * and can also accept items from certain NPCs.
+ *
+ * @author Mariam Myers
+ */
+
 public class NPC {
     private String name;
     private String description;
@@ -16,29 +25,65 @@ public class NPC {
         this.dialogue = new ArrayList<>();
     }
 
+    /**
+     * The getter method for the NPC name
+     * @return name
+     */
+
     public String getName() {
         return name;
     }
+
+    /**
+     * The getter method for the NPC's description.
+     * @return description
+     */
 
     public String getDescription() {
         return description;
     }
 
+    /**
+     * Checks whether the user has already
+     * spoken to the NPC
+     * @return true if user already spoke to NPC
+     */
     public boolean hasSpoken() {
         return hasSpoken;
     }
+
+    /**
+     * The setter method for if
+     * the user has spoken to the NPC.
+     */
 
     public void setHasSpoken() {
         this.hasSpoken = true;
     }
 
+    /**
+     *Adds dialogue from the NPC
+     *
+     * @param section section of dialogue from data file
+     */
+
     public void addDialogueSection(String section) {
         dialogue.add(section);
     }
 
+    /**
+     * Getter method for the dialogue section
+     * @return dialogue
+     */
+
     public ArrayList<String> getDialogueSections() {
         return dialogue;
     }
+
+    /**
+     *The speaking of NPC in each line of the dialogue
+     * @return one line of dialogue
+     */
 
     public String speak() {
         if (dialogue.isEmpty()) {
@@ -47,9 +92,19 @@ public class NPC {
         return dialogue.remove(0);
     }
 
+    /**
+     * Offers an item/gift to the user
+     * @return the gift/item
+     */
+
     public Item offerItem() {
         return gift;
     }
+
+    /**
+     * Gives the item/gift to the user
+     * @return the item
+     */
 
     public Item giveItem() {
         if (gift != null) {
@@ -60,15 +115,27 @@ public class NPC {
         return null;
     }
 
+    /**
+     * Setter method for the gift/item
+     * @param gift gift
+     */
+
     public void setGift(Item gift) {
         this.gift = gift;
     }
 
-    public void addDialogue(String line) {
-        dialogue.add(line);
-    }
+    /**
+     * The conversation between the user and the NPC.
+     * NPC asks questions and user responds with numbers.
+     * NPC can offer items or gifts that user can add to backpack.
+     * Enjoyment points are added at the end of the conversation.
+     *
+     * @param input scanner for user's interaction
+     * @param profile VisitorProfile used for enjoyment points
+     * @return message with the conversation result
+     */
 
-    public String haveConversation(Scanner input) {
+    public String haveConversation(Scanner input, VisitorProfile profile) {
         int sectionIndex = 0;
         String npcDialogue = dialogue.get(sectionIndex);
         sectionIndex++;
@@ -107,6 +174,8 @@ public class NPC {
 
             if (instructions[answer].trim().equalsIgnoreCase("END")) {
                 System.out.println(npcDialogue);
+                profile.addEnjoyment(10);
+                setHasSpoken();
                 return "[Conversation has ended]";
             } else if (instructions[answer].trim().equalsIgnoreCase("CONTINUE")) {
                 sectionIndex += 4;
@@ -117,7 +186,7 @@ public class NPC {
                     System.out.println(npcDialogue);
                     System.out.println("[" + gift.getName() + " has been added to the backpack.]");
                 }
-                sectionIndex +=4;
+                sectionIndex += 4;
                 npcDialogue = "";
 
             } else {
@@ -125,5 +194,22 @@ public class NPC {
             }
         }
         return "Conversation ended";
+    }
+
+    /**
+     * Tells the user if they enter the wrong NPC name
+     * or at a wrong location.
+     * @param npcName name of NPC
+     * @return error message if check fails
+     */
+
+    public String checkNPC(String npcName) {
+        if (!getName().equalsIgnoreCase(npcName)) {
+            return "NPC is not at this location";
+        }
+        if (hasSpoken()) {
+            return "You already spoke to " + getName();
+        }
+        return null;
     }
 }

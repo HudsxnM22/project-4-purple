@@ -209,12 +209,28 @@ public class Location {
         }
         return result + "]";
     }
+
+    /**
+     * Gets NPC at a location
+     * @return the npc at location
+     */
+
     public NPC getNPC() {
         return npc;
     }
+
+    /**
+     * Adds an NPC to the location.
+     * @param npc the npc added
+     */
     public void addNPC(NPC npc) {
         this.npc = npc;
     }
+
+    /**
+     * Gets a message describing where an NPC is at a location
+     * @return list of NPC's names or a message with no NPC
+     */
     public String getNPCinLocation() {
         if (getNPC() != null) {
             return "NPCs: " + getNPC().getName();

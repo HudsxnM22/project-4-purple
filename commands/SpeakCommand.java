@@ -1,5 +1,12 @@
 import java.util.Scanner;
 
+/**
+ * This class represents the speak command that will
+ *  start a conversation between the NPC and user.
+ *
+ * @author Mariam Myers
+ */
+
 public class SpeakCommand implements UserInputCommand {
     private String npcName;
     private Scanner input;
@@ -8,6 +15,13 @@ public class SpeakCommand implements UserInputCommand {
         this.npcName = npcName;
         this.input = input;
     }
+
+    /**
+     * Checks if an NPC is at the location or available to start
+     * a conversation.
+     * @return message of result of command
+     */
+
     @Override
     public String carryOut() {
         TourStatus tour = TourStatus.getInstance();
@@ -17,15 +31,14 @@ public class SpeakCommand implements UserInputCommand {
             return "An NPC is not here";
         }
         NPC npc = location.getNPC();
-        if (!npc.getName().equalsIgnoreCase(npcName)) {
-            return "NPC is not at this location";
-        }
-        if (npc.hasSpoken()) {
-            return "You already spoke to " + npc.getName();
+
+        String check = npc.checkNPC(npcName);
+        if (check != null) {
+            return check;
         }
 
         System.out.println(npc.getDescription());
-        npc.setHasSpoken();
-        return npc.haveConversation(input);
+
+        return npc.haveConversation(input, tour.getProfile());
     }
 }
