@@ -86,6 +86,8 @@ public class TourStatus {
         if (destination != null) {
             currentLocation = destination;
             currentWeather = weatherSystem.generateWeather(currentWeather);
+            // now adds distance points whenever the visitor moves to a new location.
+            profile.addDistance(1);
         }
         return destination;
     }

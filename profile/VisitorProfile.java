@@ -294,7 +294,7 @@ public class VisitorProfile {
         return result + "]";
     }
 
-    private String formatString() {
+    private String formatString(){
         return "" +
                 this.regularPoints + "\n" +
                 this.enjoymentPoints + "\n" +
@@ -305,7 +305,7 @@ public class VisitorProfile {
                 this.tourStatus.getBackpackItemsStringified() + "\n" +
                 this.tourStatus.getAllLocationsAndTheirItems() + "\n" +
                 this.getExperiencedEventsStringified() + "\n" +
-                this.currWeather + "\n" +
-                this.getSpokenWithNPCsStringified() + "\n";
+                this.getSpokenWithNPCsStringified() + "\n" +
+                this.currWeather + "\n";
      }
 }
