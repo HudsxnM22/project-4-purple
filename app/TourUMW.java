@@ -20,7 +20,11 @@ public class TourUMW {
         try (Scanner input = new Scanner(System.in)) {
             System.out.print("Enter file name: ");
 
-            String fileName = input.hasNextLine() ? "data/test.txt" : input.nextLine().trim();
+            if (!input.hasNextLine()) {
+                return;
+            }
+            String fileName = input.nextLine().trim();
+            //String fileName = input.hasNextLine() ? "data/test.txt" : input.nextLine().trim();
             Campus campus;
             try (Scanner scanner = new Scanner(new File(fileName))) {
                 campus = setUpCampus(scanner);
@@ -49,6 +53,9 @@ public class TourUMW {
             tour.setProfile(vp);
             tour.getCurrentLocation().setHaveVisited(true); //need to save whether visited.
             System.out.println(tour.getCurrentLocation().describeLocation());
+            if (tour.getCurrentLocation().getNPC() != null) {
+                System.out.println("NPCs: " + tour.getCurrentLocation().getNPC().getName());
+            }
 
             while (true) {
                 System.out.print("[ Score: " + vp.getTotalPoints() + " ] Enter n/s/e/w, pickup (p) itemName, drop (d) itemName, backpack (b), event, weather or quit (q): ");
@@ -60,7 +67,7 @@ public class TourUMW {
                     vp.save(saveFileName);
                     break;
                 }
-                System.out.println(parseInput(command).carryOut());
+                System.out.println(parseInput(command, input).carryOut());
             }
         }
     }
@@ -71,7 +78,7 @@ public class TourUMW {
      * @param input the user input line, which may be null or blank
      * @return the matching command, or an InvalidCommand for unsupported input
      */
-    public static UserInputCommand parseInput(String input) {
+    public static UserInputCommand parseInput(String input, Scanner scanner) {
         if (input == null) {
             return new InvalidCommand("");
         }
@@ -105,6 +112,9 @@ public class TourUMW {
                 case "drop":
                 case "d":
                     return new DropCommand(itemName);
+                case "speak":
+                case "sp":
+                    return new SpeakCommand(itemName, scanner);
             }
         }
 
@@ -284,8 +294,67 @@ public class TourUMW {
         }
     }
 
-    private static void setUpNPCs(Campus campus, String npcSection){
-        //fulfill
+    /**
+     * The parser for the NPCs.
+     * Reads the data file separated by plus, minus, and star deliminators.
+     * @param campus the campus where NPCs are added
+     * @param npcSection the section containing NPC's data information
+     */
+
+    private static void setUpNPCs(Campus campus, String npcSection) {
+        String[] npcSubSection = npcSection.split("\\+\\+\\+");
+        for (int i = 0; i < npcSubSection.length; i++) {
+            String npcRecord = npcSubSection[i].trim();
+
+            // Only the first record includes the NPCs: header.
+            if (i == 0) {
+                int headerNewline = npcRecord.indexOf('\n');
+                if (!npcRecord.substring(0, headerNewline).trim().equals("NPCs:")) {
+                    throw new IllegalArgumentException("NPCs header not found.");
+                }
+                npcRecord = npcRecord.substring(headerNewline + 1);
+            }
+
+            int npcNewline = npcRecord.indexOf('\n');
+            String name = npcRecord.substring(0, npcNewline).trim();
+            npcRecord = npcRecord.substring(npcNewline + 1);
+
+            npcNewline = npcRecord.indexOf('\n');
+            String locationName = npcRecord.substring(0, npcNewline).trim();
+            npcRecord = npcRecord.substring(npcNewline + 1);
+
+            npcNewline = npcRecord.indexOf('\n');
+            String description = npcRecord.substring(0,npcNewline).trim();
+            npcRecord = npcRecord.substring(npcNewline + 1);
+
+            npcNewline = npcRecord.indexOf('\n');
+            String giftName = npcRecord.substring(0,npcNewline).trim();
+            npcRecord = npcRecord.substring(npcNewline + 1);
+
+            Location location = campus.getLocation(locationName);
+            if (location == null) {
+                throw new IllegalArgumentException("NPC location not found");
+            }
+            NPC npc = new NPC(name, description);
+
+            if(!giftName.equalsIgnoreCase("none")) {
+                Location voidLocation = campus.getLocation("void");
+                Item gift = voidLocation.getItemNamed(giftName);
+
+                if (gift == null) {
+                    throw new IllegalArgumentException("NPC gift not found");
+                }
+                npc.setGift(gift);
+            }
+            String[] npcSections = npcRecord.split("---");
+            for (int j = 0; j < npcSections.length; j++) {
+                String section = npcSections[j].trim();
+                if (!section.isEmpty()) {
+                    npc.addDialogueSection(section);
+                }
+            }
+            location.addNPC(npc);
+        }
     }
 
     /**

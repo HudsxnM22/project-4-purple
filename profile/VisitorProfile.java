@@ -7,6 +7,7 @@ import java.util.Hashtable;
 public class VisitorProfile {
 
     private ArrayList<String> experiencedEvents = new ArrayList<>();
+    private ArrayList<String> spokenWithNPCs = new ArrayList<>();
     private int regularPoints = 0;
     private int enjoymentPoints = 0;
     private int distancePoints = 0;
@@ -14,7 +15,7 @@ public class VisitorProfile {
     private String currWeather = "Clear";
 
     /**
-     * Public vistor Profile
+     * Public visitor Profile
      */
     public VisitorProfile(){}
 
@@ -151,6 +152,21 @@ public class VisitorProfile {
                 }
             }
 
+            // Read the NPC history
+            if (scanner.hasNextLine()) {
+                String line = scanner.nextLine().trim();
+                if (!line.startsWith("[") || !line.endsWith("]")) {
+                    throw new IllegalArgumentException("Invalid saved NPC list.");
+                }
+                String names = line.substring(1, line.length() - 1);
+                if (!names.isEmpty()) {
+                    String[] NPCs = names.split(",");
+                    for (String name : NPCs) {
+                        profile.addSpokenWithNPCs(name.trim());
+                    }
+                }
+            }
+
             // Change the tour post processing.
             for (Location location : campus.getAllLocations().values()) {
                 location.clearItems();
@@ -242,6 +258,42 @@ public class VisitorProfile {
         return result + "]";
     }
 
+
+    /**
+     * Records an NPC after the visitor speaks with NPC.
+     * @param name the name of the NPC already spoken to
+     */
+    public void addSpokenWithNPCs(String name) {
+        if (!spokenWithNPCs.contains(name)) {
+            spokenWithNPCs.add(name);
+        }
+    }
+
+    /**
+     * Checks whether the visitor has spoken to an NPC.
+     * @param name the NPC name to check
+     * @return true if the NPC is in the visitor's history
+     */
+    public boolean hasSpokenWithNPCs(String name) {
+        return spokenWithNPCs.contains(name);
+    }
+
+    /**
+     * Formats NPC history like the saved item lists.
+     * @return comma-separated NPC names inside brackets
+     */
+
+    public String getSpokenWithNPCsStringified() {
+        String result = "[";
+        for (int i = 0; i < spokenWithNPCs.size(); i++) {
+            if (i > 0) {
+                result += ",";
+            }
+            result += spokenWithNPCs.get(i);
+        }
+        return result + "]";
+    }
+
     private String formatString(){
         return "" +
                 this.regularPoints + "\n" +
@@ -253,6 +305,7 @@ public class VisitorProfile {
                 this.tourStatus.getBackpackItemsStringified() + "\n" +
                 this.tourStatus.getAllLocationsAndTheirItems() + "\n" +
                 this.getExperiencedEventsStringified() + "\n" +
-                this.currWeather + "\n";
+                this.currWeather + "\n" +
+                this.getSpokenWithNPCsStringified() + "\n;
      }
 }

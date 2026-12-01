@@ -11,6 +11,7 @@ public class Location {
     private Boolean haveVisited;
     private ArrayList<Door> doors;
     private ArrayList<Item> items;
+    private NPC npc;
     private CampusEvent event;
 
     /**
@@ -130,7 +131,7 @@ public class Location {
      * @return the name, description, doors, and current item listing
      */
     public String describeLocation() {
-        return "\n" + name + "\n" + description + "\n\n" + describeDoors() + "\n\n" + getItemsInLocation() + "\n\n" + describeEvents();
+        return "\n" + name + "\n" + description + "\n\n" + describeDoors() + "\n\n" + getItemsInLocation() + "\n" + getNPCinLocation() + "\n\n" + describeEvents();
     }
 
     /**
@@ -208,6 +209,36 @@ public class Location {
         }
         return result + "]";
     }
+
+    /**
+     * Gets NPC at a location
+     * @return the npc at location
+     */
+
+    public NPC getNPC() {
+        return npc;
+    }
+
+    /**
+     * Adds an NPC to the location.
+     * @param npc the npc added
+     */
+    public void addNPC(NPC npc) {
+        this.npc = npc;
+    }
+
+    /**
+     * Gets a message describing where an NPC is at a location
+     * @return list of NPC's names or a message with no NPC
+     */
+    public String getNPCinLocation() {
+        if (getNPC() != null) {
+            return "NPCs: " + getNPC().getName();
+        }
+        else {
+            return "There are no NPCs here.";
+        }
+    }
     /**
      * Sets the event available at this location.
      * @param event the location's event
@@ -232,7 +263,7 @@ public class Location {
         if (event == null || event.isExperienced()) {
             return "";
         }
-        
+
         return "Events:\n" + event.describeEvent();
     }
 }
