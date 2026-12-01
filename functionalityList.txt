@@ -1,0 +1,22 @@
+Supplemental Functionality
+Meet people:
+The meet people function is completely implemented. Visitors can meet students and professors 
+at certain locations. Some students or professors will have items available that can be added to the backpack
+during a conversation. A student can give a quiz or say hello, and a professor can answer
+questions. For example, to talk to a student at the Bookstore, the user will travel to n,w,w,n,n 
+and type in speak Student 1. The user will interact with the student using numbers such as
+1, 2, or 3. An eagle plushie can be added to the visitor's backpack if they choose to do so by selecting
+the correct number. The item will work like a regular item that you can drop and pick up. At the end of 
+the conversation, 10 enjoyment points are added to the score.
+
+Weather:
+The weather function is completely implemented. A visitor can type in weather to get a random forecast
+for a location. For example, starting at Bell Tower, you can enter a weather forecast by typing in weather, 
+and it will have an 85% chance of clear weather or a 15% chance of rain and print whether the weather is clear 
+or rainy.
+
+Visitor Enjoyment:
+The visitor enjoyment function is completely implemented. Visitors can go to certain locations and
+interact with an event by using the command event. For example, for a band event, a user starts at Bell Tower 
+and travels n,w,w,w to get to Monroe Fountain. The visitor types in event and gets a result back that the band is playing a song.
+Then 15 enjoyment points are added to the score.
