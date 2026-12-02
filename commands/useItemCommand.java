@@ -25,12 +25,9 @@ public class useItemCommand implements UserInputCommand {
         if (item == null) {
             return "Your backpack does not contain " + itemName + ".";
         }
-        if (!(item instanceof ItemDecorator)) {
-            return "You can't " + command + " the " + item.getName() + ".";
-        }
 
-        ItemDecorator decorator = (ItemDecorator) item;
-        if (!decorator.getCommand().equalsIgnoreCase(command)) {
+        ItemDecorator decorator = ItemDecorator.findByCommand(item, command);
+        if (decorator == null) {
             return "You can't " + command + " the " + item.getName() + ".";
         }
 

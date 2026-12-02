@@ -99,6 +99,8 @@ public class TourUMW {
                 return new BackpackCommand();
             case "weather":
                 return new WeatherCommand();
+            case "distance":
+                return new DistanceCommand();
         }
 
         // Everything after the first space is item name.
@@ -313,14 +315,37 @@ public class TourUMW {
             }
         }
 
-        //Second pass add decorators to each item if it exists.
+        //Second pass add decorators to each item if it exists. Transform targets are
+        //resolved later (see below), since the target item (e.g. emptyCoffee) may not
+        //be fully decorated yet, or may not even be processed yet, at this point.
+        ArrayList<TransformItemDecorator> pendingTransforms = new ArrayList<>();
+        ArrayList<String> pendingTransformTargets = new ArrayList<>();
+
         for (int i = 0; i < parsedItems.size(); i++) {
             //indexs hold the key value pairs for all 3 properties. index at pos i holds, item, action, and location.
             Item item = parsedItems.get(i);
             for (ItemActionDTO action : parsedActions.get(i)) {
-                item = applyDecorator(item, action, itemsByName);
+                if ("Transform".equals(action.getActionType())) {
+                    TransformItemDecorator decorator =
+                            new TransformItemDecorator(item, action.getCommand(), action.getResponse(), null);
+                    pendingTransforms.add(decorator);
+                    pendingTransformTargets.add(action.getActionArg());
+                    item = decorator;
+                } else {
+                    item = applyDecorator(item, action);
+                }
             }
             parsedLocations.get(i).addItem(item);
+            // Replace the plain item from the first pass with its final, fully
+            // decorated form, so later lookups (including other items' Transform
+            // targets) see every command this item has.
+            itemsByName.put(parsedItems.get(i).getName(), item);
+        }
+
+        // Now that every item is fully decorated, resolve each Transform's target.
+        for (int i = 0; i < pendingTransforms.size(); i++) {
+            Item target = itemsByName.get(pendingTransformTargets.get(i));
+            pendingTransforms.get(i).setTransformedItem(target);
         }
     }
 
@@ -372,17 +397,15 @@ public class TourUMW {
 
     /**
      * Wraps an item with the decorator matching a parsed action, if one applies.
+     * Transform actions are handled separately in setUpItems, since their
+     * target item may need to be resolved after every item is decorated.
      *
      * @param item the item to possibly wrap
      * @param action the parsed action for one command line
-     * @param itemsByName every item parsed from this file, indexed by name
      * @return the item, decorated if applicable
      */
-    private static Item applyDecorator(Item item, ItemActionDTO action, Hashtable<String, Item> itemsByName) {
+    private static Item applyDecorator(Item item, ItemActionDTO action) {
         switch (action.getActionType()) {
-            case "Transform":
-                Item transformedItem = itemsByName.get(action.getActionArg());
-                return new TransformItemDecorator(item, action.getCommand(), action.getResponse(), transformedItem);
             case "Disappear":
                 return new DisappearItemDecorator(item, action.getCommand(), action.getResponse());
             case "Teleport":

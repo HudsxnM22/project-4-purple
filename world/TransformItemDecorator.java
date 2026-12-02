@@ -18,9 +18,38 @@ public class TransformItemDecorator extends ItemDecorator {
         this.transformedItem = transformedItem;
     }
 
-    // returns the transformed item to the backpack.
+    /**
+     * Sets the item this transforms into.
+     * Used to resolve a transform target that was not yet fully built
+     * (with its own decorators) at construction time.
+     *
+     * @param transformedItem what the item transforms into.
+     */
+    public void setTransformedItem(Item transformedItem) {
+        this.transformedItem = transformedItem;
+    }
+
+    /**
+     * Returns the item this transforms into.
+     * @return the transformed item
+     */
+    public Item getTransformedItem() {
+        return transformedItem;
+    }
+
+    /**
+     * Returns the transformed item to the backpack, removing it from
+     * whichever location it was sitting in (e.g. void, for an item that
+     * starts with no location) so it isn't counted in two places at once.
+     *
+     * @param tour the current tour status
+     * @return the transformed item
+     */
     @Override
     public Item use(TourStatus tour) {
+        for (Location location : tour.getCampus().getAllLocations().values()) {
+            location.removeItem(transformedItem);
+        }
         return transformedItem;
     }
 }

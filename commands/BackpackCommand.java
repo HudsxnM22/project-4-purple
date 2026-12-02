@@ -30,9 +30,8 @@ public class BackpackCommand implements UserInputCommand {
         ArrayList<Item> backpackItems = tour.getBackpackItems();
         String result = "";
         for (Item item : backpackItems) {
-            if (item instanceof TransformItemDecorator || item instanceof TeleportItemDecorator || item instanceof DisappearItemDecorator) {
-                ItemDecorator decorator = (ItemDecorator) item;
-                result += decorator.getCommand() + " - " + decorator.getName() + "\n";
+            for (String command : ItemDecorator.listCommands(item)) {
+                result += command + " - " + item.getName() + "\n";
             }
         }
         return result;
