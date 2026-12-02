@@ -35,6 +35,10 @@ public class TeleportItemDecorator extends ItemDecorator {
             tour.setCurrentLocation(destination);
             destination.setHaveVisited(true);
         }
+        System.out.println("You've moved to: " + tour.getCurrentLocation().getName() + "\n" +
+                tour.getCurrentLocation().describeDoors()
+                );
+
         return this;
     }
 }

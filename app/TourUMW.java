@@ -60,7 +60,7 @@ public class TourUMW {
             }
 
             while (true) {
-                System.out.print("[ Score: " + vp.getTotalPoints() + " ] Enter n/s/e/w, pickup (p) itemName, drop (d) itemName, backpack (b), speak (sp) npcName, event, weather or quit (q): ");
+                System.out.print("[ Score: " + vp.getTotalPoints() + " ] Enter n/s/e/w, pickup (p) itemName, drop (d) itemName, backpack (b), speak (sp) npcName, event, weather, distance or quit (q): ");
                 if (!input.hasNextLine()) {
                     break;
                 }
