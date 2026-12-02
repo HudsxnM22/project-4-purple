@@ -1,5 +1,7 @@
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.util.ArrayList;
+import java.util.Hashtable;
 import java.util.Scanner;
 
 /**
@@ -115,6 +117,8 @@ public class TourUMW {
                 case "speak":
                 case "sp":
                     return new SpeakCommand(itemName, scanner);
+                default:
+                    return new useItemCommand(command, itemName);
             }
         }
 
@@ -254,6 +258,14 @@ public class TourUMW {
             return;
         }
         String[] itemSubSection = itemSection.split("\\+\\+\\+");
+
+        //First pass create every item and index it by name, so Transform
+        //actions can reference an item defined later in the file
+        ArrayList<Item> parsedItems = new ArrayList<>();
+        ArrayList<Location> parsedLocations = new ArrayList<>();
+        ArrayList<ArrayList<ItemActionDTO>> parsedActions = new ArrayList<>();
+        Hashtable<String, Item> itemsByName = new Hashtable<>();
+
         for (int i = 0; i < itemSubSection.length; i++) {
             String itemRecord = itemSubSection[i].trim();
 
@@ -266,31 +278,117 @@ public class TourUMW {
                 itemRecord = itemRecord.substring(headerNewline + 1);
             }
 
-            int itemNewline = itemRecord.indexOf('\n');
-            String name = itemRecord.substring(0, itemNewline).trim();
-            itemRecord = itemRecord.substring(itemNewline + 1);
+            try (Scanner record = new Scanner(itemRecord)) {
+                String name = record.nextLine().trim();
+                String locationName = record.nextLine().trim();
+                String message = record.nextLine().trim();
 
-            itemNewline = itemRecord.indexOf('\n');
-            String locationName = itemRecord.substring(0, itemNewline).trim();
-            String message = itemRecord.substring(itemNewline + 1).trim();
+                if (name.isEmpty() || message.isEmpty()) {
+                    throw new IllegalArgumentException("Invalid item record.");
+                }
+                Location location;
+                //we assign the items to the void location as all items must be associated with a location,
+                if (locationName.equals("none")) {
+                    location = campus.getLocation("void");
+                } else {
+                    location = campus.getLocation(locationName);
+                }
+                if (location == null) {
+                    throw new IllegalArgumentException("Item location not found.");
+                }
 
-            if (name.isEmpty() || message.isEmpty() || message.indexOf('\n') != -1) {
-                throw new IllegalArgumentException("Invalid item record.");
-            }
-            Location location;
-            //we assign the items to the void location as all items must be associated with a location,
-            //unless we want to have a global cache of what items exist and their associated locations.
-            if(locationName.equals("none")){
-                location = campus.getLocation("void");
-            }else{
-                location = campus.getLocation(locationName);
-            }
-            if (location == null) {
-                throw new IllegalArgumentException("Item location not found.");
-            }
+                Item item = new Item(name, message);
+                ArrayList<ItemActionDTO> actions = new ArrayList<>();
+                while (record.hasNextLine()) {
+                    String actionLine = record.nextLine().trim();
+                    if (!actionLine.isEmpty()) {
+                        actions.add(parseItemAction(actionLine));
+                    }
+                }
 
-            Item item = new Item(name, message);
-            location.addItem(item);
+                parsedItems.add(item);
+                parsedLocations.add(location);
+                parsedActions.add(actions);
+                itemsByName.put(name, item);
+            }
+        }
+
+        //Second pass add decorators to each item if it exists.
+        for (int i = 0; i < parsedItems.size(); i++) {
+            //indexs hold the key value pairs for all 3 properties. index at pos i holds, item, action, and location.
+            Item item = parsedItems.get(i);
+            for (ItemActionDTO action : parsedActions.get(i)) {
+                item = applyDecorator(item, action, itemsByName);
+            }
+            parsedLocations.get(i).addItem(item);
+        }
+    }
+
+    /**
+     * Parses a single item command line.
+     *
+     * @param line command line
+     * @return the parsed command, action type, action argument, and response
+     * @throws IllegalArgumentException if the line does not match an expected format
+     */
+    private static ItemActionDTO parseItemAction(String line) {
+        int colon = line.indexOf(':');
+        if (colon == -1) {
+            throw new IllegalArgumentException("Invalid item action: " + line);
+        }
+        //get response right of colon.
+        String left = line.substring(0, colon);
+        String response = line.substring(colon + 1).trim();
+
+        String command;
+        String actionType = null;
+        String actionArg = null;
+
+        int bracketStart = left.indexOf('[');
+        if (!left.endsWith("]")) {
+            throw new IllegalArgumentException("Invalid item action: " + line);
+        }
+        command = left.substring(0, bracketStart).trim();
+        String inside = left.substring(bracketStart + 1, left.length() - 1);
+
+        //extract parenthesis if it exists, some dont have one.
+        int parenStart = inside.indexOf('(');
+        if (parenStart == -1) {
+            actionType = inside.trim();
+        } else {
+            if (!inside.endsWith(")")) {
+                throw new IllegalArgumentException("Invalid item action: " + line);
+            }
+            actionType = inside.substring(0, parenStart).trim();
+            actionArg = inside.substring(parenStart + 1, inside.length() - 1).trim();
+        }
+
+
+        if (command.isEmpty()) {
+            throw new IllegalArgumentException("Invalid item action: " + line);
+        }
+        return new ItemActionDTO(command, actionType, actionArg, response);
+    }
+
+    /**
+     * Wraps an item with the decorator matching a parsed action, if one applies.
+     *
+     * @param item the item to possibly wrap
+     * @param action the parsed action for one command line
+     * @param itemsByName every item parsed from this file, indexed by name
+     * @return the item, decorated if applicable
+     */
+    private static Item applyDecorator(Item item, ItemActionDTO action, Hashtable<String, Item> itemsByName) {
+        switch (action.getActionType()) {
+            case "Transform":
+                Item transformedItem = itemsByName.get(action.getActionArg());
+                return new TransformItemDecorator(item, action.getCommand(), action.getResponse(), transformedItem);
+            case "Disappear":
+                return new DisappearItemDecorator(item, action.getCommand(), action.getResponse());
+            case "Teleport":
+                return new TeleportItemDecorator(item, action.getCommand(), action.getResponse());
+            default:
+                return item;
         }
     }
 

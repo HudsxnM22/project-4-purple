@@ -135,6 +135,39 @@ public class TourStatus {
     }
 
     /**
+     * Finds a backpack item by name without removing it.
+     *
+     * @param name the item name to match
+     * @return the matching item, or null if it is not in the backpack
+     */
+    public Item getBackpackItemNamed(String name) {
+        for (Item item : backpack) {
+            if (item.getName().equalsIgnoreCase(name)) {
+                return item;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Replaces a backpack item in place, or removes it if there is no replacement.
+     *
+     * @param oldItem the backpack item being replaced
+     * @param newItem the item to put in its place, or null to remove it
+     */
+    public void replaceBackpackItem(Item oldItem, Item newItem) {
+        int index = backpack.indexOf(oldItem);
+        if (index == -1) {
+            return;
+        }
+        if (newItem == null) {
+            backpack.remove(index);
+        } else {
+            backpack.set(index, newItem);
+        }
+    }
+
+    /**
      * Lists backpack contents, including a message when empty.
      *
      * @return the item names, or a message if the backpack is empty
