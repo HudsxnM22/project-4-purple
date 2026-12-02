@@ -23,6 +23,7 @@ public class CampusEvent extends Event {
 
     /**
      * Awards this event's points to the visitor.
+     *
      * @param profile the visitor profile receiving the rewards
      * @return a message confirming participation
      */

@@ -24,6 +24,7 @@ public abstract class Event {
 
     /**
      * Carries out this event for the visitor.
+     *
      * @param profile the visitor profile receiving the event's rewards
      * @return a message describing the result
      */

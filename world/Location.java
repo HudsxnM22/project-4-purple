@@ -131,7 +131,7 @@ public class Location {
      * @return the name, description, doors, and current item listing
      */
     public String describeLocation() {
-        return "\n" + name + "\n" + description + "\n\n" + describeDoors() + "\n\n" + getItemsInLocation() + "\n" + getNPCinLocation() + "\n\n" + describeEvents();
+        return "\n" + name + "\n" + description + "\n\n" + describeDoors() + "\n\n" + getItemsInLocation() + "\n" + getNPCinLocation() + "\n" + describeEvents();
     }
 
     /**

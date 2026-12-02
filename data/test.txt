@@ -161,10 +161,18 @@ Items:
 coffee
 For Five Coffee
 The latte of the day is a black raspberry mocha.
+drink[Transform(emptyCoffee)]:Ahhhh
 +++
-Donut
+emptyCoffee
+none
+drink:You already enjoyed this coffee
+refill[Transform(coffee)]:More caffeine coming up
+recycle[Disappear]:Thank you for helping the environment!
++++
+Pop Tart
 For Five Coffee
-Freshly made by local Freddy Donuts!
+Freshly made by Kickshaws. Vegan and gluten free!
+eat[Disappear]:Yummy!
 +++
 The Design of Everyday Things book
 Simpson Library
@@ -185,8 +193,9 @@ Enjoy reading!
 Linux laptop
 James Farmer Hall
 You can loan a linux laptop for your assignment this semester, and return it once you are done.
+open[Teleport]:Magically things can happen
 +++
-Scone
+scone
 For Five Coffee
 Today we are serving chocolate chip scones!
 +++
@@ -414,7 +423,7 @@ UMW Band Performance
 Monroe Fountain
 Listen to the UMW band performing at the fountain.
 10
-5
+15
 The band plays a song ♫♪♩♫♪♩♫♪♩
 +++
 Petting a Dog

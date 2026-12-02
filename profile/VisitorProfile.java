@@ -12,7 +12,6 @@ public class VisitorProfile {
     private int enjoymentPoints = 0;
     private int distancePoints = 0;
     private TourStatus tourStatus = TourStatus.getInstance();
-    private String currWeather = "Clear";
 
     /**
      * Public visitor Profile
@@ -37,10 +36,6 @@ public class VisitorProfile {
         this.enjoymentPoints = this.enjoymentPoints + points;
     }
 
-    public void updateWeather(String newWeather) {
-        currWeather = newWeather;
-    }
-
     /**
      * adds distance score points
      *
@@ -63,6 +58,15 @@ public class VisitorProfile {
      */
     public int getTotalPoints(){
         return this.distancePoints + this.regularPoints + this.enjoymentPoints;
+    }
+
+    /**
+     * Returns how far the visitor has toured campus.
+     *
+     * @return the distance points, which scale 1 to 1 with locations traveled to
+     */
+    public int getDistancePoints() {
+        return this.distancePoints;
     }
 
     /**
@@ -306,6 +310,6 @@ public class VisitorProfile {
                 this.tourStatus.getAllLocationsAndTheirItems() + "\n" +
                 this.getExperiencedEventsStringified() + "\n" +
                 this.getSpokenWithNPCsStringified() + "\n" +
-                this.currWeather + "\n";
+                this.tourStatus.getCurrentWeather() + "\n";
      }
 }
